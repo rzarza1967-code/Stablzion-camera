@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horizon Lock, OIS & EIS Kamera Sabitleme Simülatörü — Beta v1.0</title>
+  <style>
+    :root {
+      --bg: #0B0E14;
+      --panel: #121722;
+      --panel-2: #181F2E;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #EEF2F8;
+      --muted: #9AA6BC;
+      --accent: #38BDF8;
+      --accent-2: #A855F7;
+      --ok: #22C55E;
+      --warn: #F59E0B;
+      --danger: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Sol Kontrol Paneli */
+    .sidebar {
+      background: linear-gradient(180deg, var(--panel) 0%, #0E131C 100%);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .brand-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-head h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .beta-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #E0F2FE;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    select, button {
+      font-family: inherit;
+    }
+
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #0D121B;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .btn-row.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    button {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #101622;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--border-strong);
+      background: #172032;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #E0F2FE;
+    }
+
+    button.active-purple {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: rgba(168, 85, 247, 0.6);
+      color: #F3E8FF;
+    }
+
+    button.active-green {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #DCFCE7;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .slider-label strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      font-size: 11px;
+    }
+
+    .tele-box {
+      background: #0D121B;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tele-box span {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .tele-box strong {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Sağ Sahne */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0B0E14;
+    }
+
+    #checkerCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .hud-badge {
+      background: rgba(14, 19, 28, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
+
+    .dot.paused {
+      background: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+    }
+
+    /* Telefon Sahnesi */
+    .phone-pivot {
+      position: relative;
+      z-index: 3;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    .phone-body {
+      position: relative;
+      border-radius: 36px;
+      border: 3px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      transition: width 0.25s ease, height 0.25s ease, border-radius 0.25s ease, background 0.25s ease;
+    }
+
+    .phone-gloss {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.11) 0%, transparent 38%, rgba(0, 0, 0, 0.22) 100%);
+      pointer-events: none;
+    }
+
+    .phone-watermark {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.34);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Nothing Glyph çizgileri */
+    .glyph-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    /* Kamera Adası */
+    .camera-island {
+      position: absolute;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
+    /* Tek Etkileşimli Ana Kamera */
+    .main-camera-socket {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #1c2434, #090c12 75%);
+      border: 2.5px solid #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+    }
+
+    .main-camera-socket.locked {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), inset 0 0 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .main-camera-socket.dragging {
+      cursor: grabbing;
+    }
+
+    .lens-element {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(125, 211, 252, 0.48), transparent 42%),
+        radial-gradient(circle at 70% 72%, rgba(168, 85, 247, 0.35), transparent 45%),
+        radial-gradient(circle at center, #080b10 38%, #17253b 68%, #07090d 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+
+    .lens-pupil {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #38bdf8 0%, #0f172a 55%, #020617 100%);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+    }
+
+    .horizon-bar {
+      position: absolute;
+      width: 28px;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(56, 189, 248, 0.9);
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.8);
+      pointer-events: none;
+    }
+
+    .aux-lens {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #273449, #090d14 78%);
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .aux-lens::after {
+      content: "";
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #60a5fa, #0f172a 75%);
+    }
+
+    .flash-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fef08a;
+      box-shadow: 0 0 8px rgba(254, 240, 138, 0.65);
+    }
+
+    .sensor-dot {
+      width: 9px;
+      height: 14px;
+      border-radius: 4px;
+      background: #334155;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* EIS Kırpma Göstergesi */
+    .eis-crop-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .eis-crop-overlay.active {
+      display: flex;
+    }
+
+    .eis-frame {
+      border: 2px dashed rgba(34, 197, 94, 0.85);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.24);
+      border-radius: 18px;
+      position: relative;
+      transition: width 0.15s ease, height 0.15s ease, transform 0.05s linear;
+    }
+
+    .eis-tag {
+      position: absolute;
+      top: -24px;
+      left: 0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #86efac;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+      .sidebar {
+        max-height: 46vh;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-head">
+          <h1>Kamera Sabitleme Lab</h1>
+          <span class="beta-pill">BETA v1.0</span>
+        </div>
+        <p class="subtitle">Sahne/gövde sürüklemeden döndürme kapalı. Tek ana kamerayı kilitle veya yayla oynat.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Telefon Modeli (27)</span>
+          <span id="modelSpecTag">6.7" • OIS/EIS</span>
+        </div>
+        <select id="modelSelect"></select>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Hareket Modu</div>
+        <div class="btn-row">
+          <button id="modeSpinBtn" class="active">360° Sürekli</button>
+          <button id="modePendulumBtn">Sarkaç Salınım</button>
+        </div>
+        <div class="btn-row">
+          <button id="playPauseBtn" class="active-green">Duraklat</button>
+          <button id="resetAngleBtn">Açıyı Sıfırla (0°)</button>
+        </div>
+        <div class="slider-item">
+          <div class="slider-label">
+            <span>Dönüş / Salınım Hızı</span>
+            <strong id="speedVal">1.0x</strong>
+          </div>
+          <input id="speedSlider" type="range" min="0" max="3" step="0.1" value="1" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-label">
+            <span>Sarkaç Genliği</span>
+            <strong id="ampVal">38°</strong>
+          </div>
+          <input id="ampSlider" type="range" min="10" max="85" step="1" value="38" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Tek Ana Kamera Etkileşimi</div>
+        <div class="btn-row">
+          <button id="horizonLockBtn" class="active">Horizon Lock: AÇIK</button>
+          <button id="freeSpringBtn">Serbest Yay: KAPALI</button>
+        </div>
+        <div class="hint">
+          • <b>Horizon Lock:</b> Telefon dönse de ana kamera ufuk çizgisinde kalır.<br />
+          • <b>Serbest Yay:</b> Açıldığında doğrudan tek ana kameraya basıp oynatabilir, bırakınca yayla merkeze dönebilirsin.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">OIS & EIS Sabitleme</div>
+        <div class="btn-row">
+          <button id="oisToggleBtn" class="active-purple">OIS: AÇIK</button>
+          <button id="eisToggleBtn" class="active-green">EIS: AÇIK</button>
+        </div>
+        <div class="slider-item">
+          <div class="slider-label">
+            <span>EIS Kadro Kırpma (Crop)</span>
+            <strong id="cropVal">12%</strong>
+          </div>
+          <input id="cropSlider" type="range" min="4" max="26" step="1" value="12" />
+        </div>
+        <div class="telemetry">
+          <div class="tele-box">
+            <span>Gövde Açısı</span>
+            <strong id="teleBodyAngle">0.0°</strong>
+          </div>
+          <div class="tele-box">
+            <span>Kamera Net Açısı</span>
+            <strong id="teleCamAngle">0.0°</strong>
+          </div>
+          <div class="tele-box">
+            <span>OIS Salınım / Kayma</span>
+            <strong id="teleOis">0.0px / 0.0°</strong>
+          </div>
+          <div class="tele-box">
+            <span>EIS Elektronik Telafi</span>
+            <strong id="teleEis">0.0°</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="checkerCanvas"></canvas>
+
+      <div class="hud-top">
+        <div class="hud-badge">
+          <span class="dot" id="statusDot"></span>
+          <strong id="hudModelName">Honor X6b</strong>
+          <span id="hudModeText">360° Sürekli</span>
+        </div>
+        <div class="hud-badge">
+          <span id="hudStabText">OIS + EIS Aktif • Sürükleme: Kilitli</span>
+        </div>
+      </div>
+
+      <div class="eis-crop-overlay" id="eisOverlay">
+        <div class="eis-frame" id="eisFrame">
+          <div class="eis-tag" id="eisTag">EIS Kırpma Çerçevesi</div>
+        </div>
+      </div>
+
+      <div class="phone-pivot" id="phonePivot">
+        <div class="phone-body" id="phoneBody">
+          <div class="glyph-layer" id="glyphLayer"></div>
+          <div class="camera-island" id="cameraIsland"></div>
+          <div class="phone-gloss"></div>
+          <div class="phone-watermark" id="phoneWatermark">HONOR</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const MODELS = [
+      { id: "honor-x6b", name: "Honor X6b", brand: "HONOR", w: 174, h: 356, radius: 34, bodyBg: "#1b2838", island: { type: "matrix", x: 18, y: 18, w: 72, h: 72, r: 16, bg: "#101824", aux: 2, flash: true }, spec: "6.56\" • EIS" },
+      { id: "honor-magic6-pro", name: "Honor Magic6 Pro", brand: "HONOR", w: 178, h: 362, radius: 42, bodyBg: "#1d242b", island: { type: "ring", x: 53, y: 66, size: 84, bg: "#0f1419", aux: 2, flash: true }, spec: "6.8\" • OIS + EIS" },
+      { id: "galaxy-s24-ultra", name: "Samsung Galaxy S24 Ultra", brand: "SAMSUNG", w: 180, h: 368, radius: 14, bodyBg: "#2c2a29", island: { type: "floating-col", x: 18, y: 20, w: 62, h: 158, r: 18, bg: "transparent", aux: 3, flash: true }, spec: "6.8\" • OIS + EIS" },
+      { id: "galaxy-z-fold6", name: "Samsung Galaxy Z Fold6", brand: "SAMSUNG", w: 162, h: 364, radius: 22, bodyBg: "#232936", island: { type: "pill-vert", x: 16, y: 20, w: 58, h: 132, r: 22, bg: "#141821", aux: 2, flash: true }, spec: "6.3\" Cover • OIS + EIS" },
+      { id: "galaxy-s5", name: "Samsung Galaxy S5", brand: "SAMSUNG", w: 168, h: 342, radius: 28, bodyBg: "#27303f", island: { type: "s5-classic", x: 44, y: 18, w: 80, h: 48, r: 14, bg: "#161c26", aux: 0, flash: true, sensor: true }, spec: "5.1\" • Klasik" },
+      { id: "galaxy-s3", name: "Samsung Galaxy S3", brand: "SAMSUNG", w: 166, h: 340, radius: 34, bodyBg: "#223347", island: { type: "s3-oval", x: 48, y: 18, w: 70, h: 46, r: 22, bg: "#111b26", aux: 0, flash: true }, spec: "4.8\" • Klasik" },
+      { id: "galaxy-s2", name: "Samsung Galaxy S2", brand: "SAMSUNG", w: 160, h: 334, radius: 24, bodyBg: "#1c1f26", island: { type: "square", x: 52, y: 18, w: 64, h: 56, r: 12, bg: "#11141a", aux: 0, flash: true }, spec: "4.3\" • Klasik" },
+      { id: "iphone-16-pro", name: "iPhone 16 Pro", brand: "APPLE", w: 174, h: 358, radius: 44, bodyBg: "#2a2723", island: { type: "square", x: 18, y: 18, w: 78, h: 78, r: 22, bg: "#1b1916", aux: 2, flash: true }, spec: "6.3\" • Sensor-Shift OIS" },
+      { id: "iphone-16", name: "iPhone 16", brand: "APPLE", w: 172, h: 354, radius: 42, bodyBg: "#1e3a5f", island: { type: "pill-vert", x: 18, y: 20, w: 56, h: 112, r: 26, bg: "#152944", aux: 1, flash: true }, spec: "6.1\" • Sensor-Shift OIS" },
+      { id: "xiaomi-14-ultra", name: "Xiaomi 14 Ultra", brand: "XIAOMI", w: 178, h: 362, radius: 34, bodyBg: "#1b1d21", island: { type: "ring", x: 49, y: 62, size: 92, bg: "#0e1013", aux: 3, flash: true }, spec: "6.73\" • Leica OIS" },
+      { id: "xiaomi-15-pro", name: "Xiaomi 15 Pro", brand: "XIAOMI", w: 176, h: 360, radius: 36, bodyBg: "#252932", island: { type: "square", x: 18, y: 18, w: 78, h: 78, r: 20, bg: "#151820", aux: 2, flash: true }, spec: "6.73\" • Leica OIS" },
+      { id: "redmi-note-13-pro", name: "Redmi Note 13 Pro", brand: "REDMI", w: 174, h: 356, radius: 32, bodyBg: "#1c2536", island: { type: "square", x: 18, y: 18, w: 76, h: 76, r: 18, bg: "#101622", aux: 2, flash: true }, spec: "6.67\" • OIS" },
+      { id: "redmi-note-14-pro-plus", name: "Redmi Note 14 Pro+", brand: "REDMI", w: 176, h: 360, radius: 36, bodyBg: "#231f33", island: { type: "ring", x: 52, y: 64, size: 84, bg: "#120f1d", aux: 2, flash: true }, spec: "6.67\" • OIS" },
+      { id: "poco-f6-pro", name: "POCO F6 Pro", brand: "POCO", w: 175, h: 358, radius: 30, bodyBg: "#17191f", island: { type: "matrix", x: 18, y: 18, w: 78, h: 72, r: 16, bg: "#0d0f13", aux: 2, flash: true }, spec: "6.67\" • OIS" },
+      { id: "poco-x6-pro", name: "POCO X6 Pro", brand: "POCO", w: 174, h: 356, radius: 28, bodyBg: "#2b2416", island: { type: "square", x: 18, y: 18, w: 76, h: 76, r: 18, bg: "#18140c", aux: 2, flash: true }, spec: "6.67\" • OIS" },
+      { id: "oppo-find-x7-ultra", name: "OPPO Find X7 Ultra", brand: "OPPO", w: 178, h: 362, radius: 36, bodyBg: "#242830", island: { type: "ring", x: 49, y: 62, size: 92, bg: "#12151b", aux: 3, flash: true }, spec: "6.82\" • Hasselblad OIS" },
+      { id: "oneplus-12", name: "OnePlus 12", brand: "ONEPLUS", w: 178, h: 362, radius: 36, bodyBg: "#192b24", island: { type: "ring", x: 50, y: 64, size: 88, bg: "#0e1915", aux: 2, flash: true }, spec: "6.82\" • Hasselblad OIS" },
+      { id: "realme-gt6", name: "Realme GT6", brand: "REALME", w: 175, h: 358, radius: 34, bodyBg: "#242731", island: { type: "matrix", x: 18, y: 18, w: 76, h: 74, r: 16, bg: "#13161d", aux: 2, flash: true }, spec: "6.78\" • Sony OIS" },
+      { id: "vivo-x100-pro", name: "vivo X100 Pro", brand: "VIVO", w: 178, h: 362, radius: 36, bodyBg: "#1b2432", island: { type: "ring", x: 50, y: 64, size: 90, bg: "#0e141e", aux: 2, flash: true }, spec: "6.78\" • ZEISS OIS" },
+      { id: "huawei-pura-70-ultra", name: "Huawei Pura 70 Ultra", brand: "HUAWEI", w: 177, h: 360, radius: 36, bodyBg: "#332226", island: { type: "triangle", x: 46, y: 58, size: 94, bg: "#1c1215", aux: 2, flash: true }, spec: "6.8\" • Retractable OIS" },
+      { id: "huawei-mate-60-pro", name: "Huawei Mate 60 Pro", brand: "HUAWEI", w: 178, h: 362, radius: 36, bodyBg: "#1d2927", island: { type: "ring", x: 51, y: 64, size: 86, bg: "#101716", aux: 2, flash: true }, spec: "6.82\" • XMAGE OIS" },
+      { id: "nothing-phone-2", name: "Nothing Phone (2)", brand: "NOTHING", w: 175, h: 358, radius: 34, bodyBg: "#181a1f", island: { type: "pill-horiz", x: 18, y: 20, w: 108, h: 56, r: 28, bg: "#101216", aux: 1, flash: true }, spec: "6.7\" • Glyph + OIS", glyph: true },
+      { id: "nothing-phone-2a", name: "Nothing Phone (2a)", brand: "NOTHING", w: 174, h: 356, radius: 34, bodyBg: "#191c22", island: { type: "pill-horiz", x: 33, y: 22, w: 108, h: 56, r: 28, bg: "#101216", aux: 1, flash: true }, spec: "6.7\" • Glyph + OIS", glyph: true },
+      { id: "pixel-9-pro", name: "Google Pixel 9 Pro", brand: "PIXEL", w: 174, h: 358, radius: 36, bodyBg: "#252930", island: { type: "visor", x: 14, y: 36, w: 146, h: 56, r: 24, bg: "#14171d", aux: 2, flash: true }, spec: "6.3\" • Super Actua OIS" },
+      { id: "pixel-8a", name: "Google Pixel 8a", brand: "PIXEL", w: 170, h: 350, radius: 34, bodyBg: "#21322d", island: { type: "visor", x: 14, y: 38, w: 142, h: 54, r: 24, bg: "#121c19", aux: 1, flash: true }, spec: "6.1\" • Tensor OIS" },
+      { id: "sony-xperia-1-vi", name: "Sony Xperia 1 VI", brand: "SONY", w: 164, h: 368, radius: 22, bodyBg: "#1c2026", island: { type: "pill-vert", x: 16, y: 20, w: 54, h: 126, r: 18, bg: "#101318", aux: 2, flash: true }, spec: "6.5\" • Exmor T OIS" },
+      { id: "sony-xperia-z5", name: "Sony Xperia Z5", brand: "SONY", w: 166, h: 348, radius: 18, bodyBg: "#1d262b", island: { type: "square", x: 16, y: 18, w: 62, h: 58, r: 12, bg: "#101619", aux: 0, flash: true }, spec: "5.2\" • SteadyShot" }
+    ];
+
+    const state = {
+      modelIndex: 0,
+      mode: "spin", // "spin" | "pendulum"
+      playing: true,
+      speed: 1.0,
+      amplitude: 38,
+      bodyAngle: 0,
+      time: 0,
+      horizonLock: true,
+      freeSpring: false,
+      oisEnabled: true,
+      eisEnabled: true,
+      eisCrop: 12,
+      // Serbest yay fiziği
+      springAngle: 0,
+      springVel: 0,
+      draggingLens: false,
+      dragStartPointerAngle: 0,
+      dragStartSpringAngle: 0,
+      // Filtrelenmiş EIS açısı
+      filteredCamAngle: 0
+    };
+
+    const modelSelect = document.getElementById("modelSelect");
+    const modelSpecTag = document.getElementById("modelSpecTag");
+    const phonePivot = document.getElementById("phonePivot");
+    const phoneBody = document.getElementById("phoneBody");
+    const cameraIsland = document.getElementById("cameraIsland");
+    const glyphLayer = document.getElementById("glyphLayer");
+    const phoneWatermark = document.getElementById("phoneWatermark");
+    const stageWrap = document.getElementById("stageWrap");
+    const checkerCanvas = document.getElementById("checkerCanvas");
+    const ctx = checkerCanvas.getContext("2d");
+
+    const modeSpinBtn = document.getElementById("modeSpinBtn");
+    const modePendulumBtn = document.getElementById("modePendulumBtn");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const resetAngleBtn = document.getElementById("resetAngleBtn");
+    const speedSlider = document.getElementById("speedSlider");
+    const ampSlider = document.getElementById("ampSlider");
+    const speedVal = document.getElementById("speedVal");
+    const ampVal = document.getElementById("ampVal");
+
+    const horizonLockBtn = document.getElementById("horizonLockBtn");
+    const freeSpringBtn = document.getElementById("freeSpringBtn");
+    const oisToggleBtn = document.getElementById("oisToggleBtn");
+    const eisToggleBtn = document.getElementById("eisToggleBtn");
+    const cropSlider = document.getElementById("cropSlider");
+    const cropVal = document.getElementById("cropVal");
+
+    const eisOverlay = document.getElementById("eisOverlay");
+    const eisFrame = document.getElementById("eisFrame");
+    const eisTag = document.getElementById("eisTag");
+
+    const teleBodyAngle = document.getElementById("teleBodyAngle");
+    const teleCamAngle = document.getElementById("teleCamAngle");
+    const teleOis = document.getElementById("teleOis");
+    const teleEis = document.getElementById("teleEis");
+
+    const hudModelName = document.getElementById("hudModelName");
+    const hudModeText = document.getElementById("hudModeText");
+    const hudStabText = document.getElementById("hudStabText");
+    const statusDot = document.getElementById("statusDot");
+
+    let mainSocketEl = null;
+    let lensEl = null;
+
+    // Model listesini doldur
+    MODELS.forEach((m, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = `${idx + 1}. ${m.name}`;
+      modelSelect.appendChild(opt);
+    });
+
+    function buildPhoneVisual() {
+      const m = MODELS[state.modelIndex];
+      modelSpecTag.textContent = m.spec;
+      hudModelName.textContent = m.name;
+      phoneWatermark.textContent = m.brand;
+
+      phoneBody.style.width = `${m.w}px`;
+      phoneBody.style.height = `${m.h}px`;
+      phoneBody.style.borderRadius = `${m.radius}px`;
+      phoneBody.style.background = m.bodyBg;
+
+      // Nothing Glyph çizgileri
+      glyphLayer.innerHTML = "";
+      if (m.glyph) {
+        glyphLayer.innerHTML = `
+          <svg viewBox="0 0 ${m.w} ${m.h}" width="${m.w}" height="${m.h}">
+            <path d="M ${m.w * 0.5} 102 L ${m.w * 0.5} 152" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 28 ${m.h * 0.52} A ${m.w * 0.34} ${m.w * 0.34} 0 0 0 ${m.w - 28} ${m.h * 0.52}" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="${m.w * 0.5}" cy="${m.h * 0.68}" r="18" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+          </svg>
+        `;
+      }
+
+      const isl = m.island;
+      cameraIsland.style.left = `${isl.x}px`;
+      cameraIsland.style.top = `${isl.y}px`;
+      cameraIsland.style.borderRadius = `${isl.r}px`;
+      cameraIsland.style.background = isl.bg;
+
+      if (isl.type === "ring" || isl.type === "triangle") {
+        cameraIsland.style.width = `${isl.size}px`;
+        cameraIsland.style.height = `${isl.size}px`;
+        cameraIsland.style.borderRadius = isl.type === "ring" ? "50%" : "28px";
+      } else {
+        cameraIsland.style.width = `${isl.w}px`;
+        cameraIsland.style.height = `${isl.h}px`;
+      }
+
+      cameraIsland.innerHTML = "";
+
+      const socket = document.createElement("div");
+      socket.className = "main-camera-socket" + (state.horizonLock && !state.freeSpring ? " locked" : "");
+      socket.title = "Ana Kamera";
+
+      const lens = document.createElement("div");
+      lens.className = "lens-element";
+
+      const pupil = document.createElement("div");
+      pupil.className = "lens-pupil";
+
+      const horizonBar = document.createElement("div");
+      horizonBar.className = "horizon-bar";
+
+      lens.appendChild(pupil);
+      lens.appendChild(horizonBar);
+      socket.appendChild(lens);
+
+      mainSocketEl = socket;
+      lensEl = lens;
+
+      bindLensDragEvents();
+
+      const auxWrap = document.createElement("div");
+      auxWrap.style.display = "flex";
+      auxWrap.style.flexWrap = "wrap";
+      auxWrap.style.gap = "6px";
+      auxWrap.style.alignItems = "center";
+      auxWrap.style.justifyContent = "center";
+
+      if (isl.type === "floating-col") {
+        cameraIsland.style.flexDirection = "column";
+        cameraIsland.style.gap = "8px";
+        cameraIsland.appendChild(socket);
+        for (let i = 0; i < isl.aux; i++) {
+          const d = document.createElement("div");
+          d.className = "aux-lens";
+          auxWrap.appendChild(d);
+        }
+        cameraIsland.appendChild(auxWrap);
+      } else if (isl.type === "ring") {
+        cameraIsland.style.position = "relative";
+        socket.style.position = "absolute";
+        socket.style.top = "10px";
+        socket.style.left = "50%";
+        socket.style.transform = "translateX(-50%)";
+        cameraIsland.appendChild(socket);
+
+        if (isl.aux >= 1) {
+          const l2 = document.createElement("div");
+          l2.className = "aux-lens";
+          l2.style.position = "absolute";
+          l2.style.bottom = "10px";
+          l2.style.left = "14px";
+          cameraIsland.appendChild(l2);
+        }
+        if (isl.aux >= 2) {
+          const l3 = document.createElement("div");
+          l3.className = "aux-lens";
+          l3.style.position = "absolute";
+          l3.style.bottom = "10px";
+          l3.style.right = "14px";
+          cameraIsland.appendChild(l3);
+        }
+        if (isl.aux >= 3) {
+          const l4 = document.createElement("div");
+          l4.className = "aux-lens";
+          l4.style.width = "24px";
+          l4.style.height = "24px";
+          l4.style.position = "absolute";
+          l4.style.top = "36px";
+          l4.style.right = "8px";
+          cameraIsland.appendChild(l4);
+        }
+      } else if (isl.type === "visor") {
+        cameraIsland.style.gap = "10px";
+        cameraIsland.appendChild(socket);
+        for (let i = 0; i < isl.aux; i++) {
+          const d = document.createElement("div");
+          d.className = "aux-lens";
+          auxWrap.appendChild(d);
+        }
+        cameraIsland.appendChild(auxWrap);
+        if (isl.flash) {
+          const fl = document.createElement("div");
+          fl.className = "flash-dot";
+          cameraIsland.appendChild(fl);
+        }
+      } else if (isl.type === "s5-classic") {
+        cameraIsland.style.gap = "8px";
+        cameraIsland.appendChild(socket);
+        if (isl.flash) {
+          const fl = document.createElement("div");
+          fl.className = "flash-dot";
+          cameraIsland.appendChild(fl);
+        }
+        if (isl.sensor) {
+          const sn = document.createElement("div");
+          sn.className = "sensor-dot";
+          cameraIsland.appendChild(sn);
+        }
+      } else {
+        cameraIsland.style.flexWrap = "wrap";
+        cameraIsland.style.gap = "6px";
+        cameraIsland.appendChild(socket);
+        for (let i = 0; i < isl.aux; i++) {
+          const d = document.createElement("div");
+          d.className = "aux-lens";
+          d.style.width = "28px";
+          d.style.height = "28px";
+          auxWrap.appendChild(d);
+        }
+        if (isl.flash) {
+          const fl = document.createElement("div");
+          fl.className = "flash-dot";
+          auxWrap.appendChild(fl);
+        }
+        cameraIsland.appendChild(auxWrap);
+      }
+    }
+
+    function getPointerAngleFromLens(clientX, clientY) {
+      if (!mainSocketEl) return 0;
+      const rect = mainSocketEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+    }
+
+    function bindLensDragEvents() {
+      if (!mainSocketEl) return;
+      mainSocketEl.addEventListener("pointerdown", (e) => {
+        if (!state.freeSpring) return;
+        e.stopPropagation();
+        state.draggingLens = true;
+        mainSocketEl.classList.add("dragging");
+        mainSocketEl.setPointerCapture(e.pointerId);
+        state.dragStartPointerAngle = getPointerAngleFromLens(e.clientX, e.clientY);
+        state.dragStartSpringAngle = state.springAngle;
+      });
+
+      mainSocketEl.addEventListener("pointermove", (e) => {
+        if (!state.draggingLens || !state.freeSpring) return;
+        e.stopPropagation();
+        const curAngle = getPointerAngleFromLens(e.clientX, e.clientY);
+        let delta = curAngle - state.dragStartPointerAngle;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        state.springAngle = Math.max(-75, Math.min(75, state.dragStartSpringAngle + delta));
+      });
+
+      const endDrag = (e) => {
+        if (!state.draggingLens) return;
+        state.draggingLens = false;
+        if (mainSocketEl) {
+          mainSocketEl.classList.remove("dragging");
+          try { mainSocketEl.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      };
+
+      mainSocketEl.addEventListener("pointerup", endDrag);
+      mainSocketEl.addEventListener("pointercancel", endDrag);
+    }
+
+    function drawCheckerboard() {
+      const rect = stageWrap.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      checkerCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      checkerCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const tile = 32;
+      const cols = Math.ceil(rect.width / tile) + 1;
+      const rows = Math.ceil(rect.height / tile) + 1;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          ctx.fillStyle = (r + c) % 2 === 0 ? "#111622" : "#0D111A";
+          ctx.fillRect(c * tile, r * tile, tile, tile);
+        }
+      }
+    }
+
+    function updateUIButtons() {
+      modeSpinBtn.classList.toggle("active", state.mode === "spin");
+      modePendulumBtn.classList.toggle("active", state.mode === "pendulum");
+
+      playPauseBtn.textContent = state.playing ? "Duraklat" : "Devam Et";
+      playPauseBtn.classList.toggle("active-green", state.playing);
+      statusDot.classList.toggle("paused", !state.playing);
+
+      horizonLockBtn.textContent = `Horizon Lock: ${state.horizonLock ? "AÇIK" : "KAPALI"}`;
+      horizonLockBtn.classList.toggle("active", state.horizonLock);
+
+      freeSpringBtn.textContent = `Serbest Yay: ${state.freeSpring ? "AÇIK" : "KAPALI"}`;
+      freeSpringBtn.classList.toggle("active-purple", state.freeSpring);
+
+      oisToggleBtn.textContent = `OIS: ${state.oisEnabled ? "AÇIK" : "KAPALI"}`;
+      oisToggleBtn.classList.toggle("active-purple", state.oisEnabled);
+
+      eisToggleBtn.textContent = `EIS: ${state.eisEnabled ? "AÇIK" : "KAPALI"}`;
+      eisToggleBtn.classList.toggle("active-green", state.eisEnabled);
+
+      hudModeText.textContent = state.mode === "spin" ? "360° Sürekli" : `Sarkaç (±${state.amplitude}°)`;
+
+      const stabParts = [];
+      if (state.oisEnabled) stabParts.push("OIS");
+      if (state.eisEnabled) stabParts.push("EIS");
+      if (!stabParts.length) stabParts.push("Sabitleme Kapalı");
+      hudStabText.textContent = `${stabParts.join(" + ")} • Sahne Sürükleme: Kapalı`;
+
+      eisOverlay.classList.toggle("active", state.eisEnabled);
+
+      if (mainSocketEl) {
+        mainSocketEl.classList.toggle("locked", state.horizonLock && !state.freeSpring);
+      }
+    }
+
+    // Kontroller
+    modelSelect.addEventListener("change", (e) => {
+      state.modelIndex = Number(e.target.value);
+      buildPhoneVisual();
+    });
+
+    modeSpinBtn.addEventListener("click", () => {
+      state.mode = "spin";
+      updateUIButtons();
+    });
+
+    modePendulumBtn.addEventListener("click", () => {
+      state.mode = "pendulum";
+      state.time = 0;
+      updateUIButtons();
+    });
+
+    playPauseBtn.addEventListener("click", () => {
+      state.playing = !state.playing;
+      updateUIButtons();
+    });
+
+    resetAngleBtn.addEventListener("click", () => {
+      state.bodyAngle = 0;
+      state.time = 0;
+      state.springAngle = 0;
+      state.springVel = 0;
+      state.filteredCamAngle = 0;
+    });
+
+    speedSlider.addEventListener("input", (e) => {
+      state.speed = Number(e.target.value);
+      speedVal.textContent = `${state.speed.toFixed(1)}x`;
+    });
+
+    ampSlider.addEventListener("input", (e) => {
+      state.amplitude = Number(e.target.value);
+      ampVal.textContent = `${state.amplitude}°`;
+      updateUIButtons();
+    });
+
+    horizonLockBtn.addEventListener("click", () => {
+      state.horizonLock = !state.horizonLock;
+      if (state.horizonLock) state.freeSpring = false;
+      updateUIButtons();
+    });
+
+    freeSpringBtn.addEventListener("click", () => {
+      state.freeSpring = !state.freeSpring;
+      if (state.freeSpring) state.horizonLock = false;
+      updateUIButtons();
+    });
+
+    oisToggleBtn.addEventListener("click", () => {
+      state.oisEnabled = !state.oisEnabled;
+      updateUIButtons();
+    });
+
+    eisToggleBtn.addEventListener("click", () => {
+      state.eisEnabled = !state.eisEnabled;
+      updateUIButtons();
+    });
+
+    cropSlider.addEventListener("input", (e) => {
+      state.eisCrop = Number(e.target.value);
+      cropVal.textContent = `${state.eisCrop}%`;
+    });
+
+    window.addEventListener("resize", drawCheckerboard);
+
+    let lastTs = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
+      if (state.playing) {
+        state.time += dt * state.speed;
+        if (state.mode === "spin") {
+          state.bodyAngle = (state.bodyAngle + dt * state.speed * 58) % 360;
+        } else {
+          state.bodyAngle = Math.sin(state.time * 2.1) * state.amplitude;
+        }
+      }
+
+      // Telefon gövdesini döndür
+      phonePivot.style.transform = `rotate(${state.bodyAngle.toFixed(2)}deg)`;
+
+      // Serbest yay fiziği
+      if (state.freeSpring) {
+        if (!state.draggingLens) {
+          const stiffness = 140;
+          const damping = 14;
+          const accel = -stiffness * state.springAngle - damping * state.springVel;
+          state.springVel += accel * dt;
+          state.springAngle += state.springVel * dt;
+        }
+      } else {
+        state.springAngle += (0 - state.springAngle) * Math.min(1, dt * 12);
+        state.springVel = 0;
+      }
+
+      // Hedef kamera açısı
+      let targetCamLocalAngle = 0;
+      if (state.freeSpring) {
+        targetCamLocalAngle = state.springAngle;
+      } else if (state.horizonLock) {
+        targetCamLocalAngle = -state.bodyAngle;
+      } else {
+        targetCamLocalAngle = 0;
+      }
+
+      // EIS düşük geçişli açı yumuşatma
+      const eisSmooth = state.eisEnabled ? Math.min(1, dt * 7.5) : 1;
+      state.filteredCamAngle += (targetCamLocalAngle - state.filteredCamAngle) * eisSmooth;
+      const netCamAngle = state.eisEnabled ? state.filteredCamAngle : targetCamLocalAngle;
+
+      // OIS: Hafif optik salınım (lens yuvası içinde hafif kayma + mikro sarkaç salınımı)
+      let oisShiftX = 0;
+      let oisShiftY = 0;
+      let oisSwayDeg = 0;
+
+      if (state.oisEnabled) {
+        const rad = (state.bodyAngle * Math.PI) / 180;
+        const maxShift = 4.2;
+        oisShiftX = -Math.sin(rad) * maxShift;
+        oisShiftY = (1 - Math.cos(rad)) * 2.2 + Math.sin(now * 0.0085) * 1.1;
+        oisSwayDeg = Math.sin(now * 0.0075) * 2.6;
+      }
+
+      if (lensEl) {
+        lensEl.style.transform = `translate(${oisShiftX.toFixed(2)}px, ${oisShiftY.toFixed(2)}px) rotate(${(netCamAngle + oisSwayDeg).toFixed(2)}deg)`;
+      }
+
+      // EIS kırpma çerçevesi
+      if (state.eisEnabled) {
+        const stageRect = stageWrap.getBoundingClientRect();
+        const scale = 1 - state.eisCrop / 100;
+        const fw = Math.max(180, stageRect.width * scale);
+        const fh = Math.max(180, stageRect.height * scale);
+        const eisCompAngle = state.horizonLock && !state.freeSpring ? -state.bodyAngle * 0.25 : 0;
+        eisFrame.style.width = `${fw.toFixed(0)}px`;
+        eisFrame.style.height = `${fh.toFixed(0)}px`;
+        eisFrame.style.transform = `rotate(${eisCompAngle.toFixed(2)}deg)`;
+        eisTag.textContent = `EIS Kırpma: %${state.eisCrop}`;
+      }
+
+      // Telemetri güncelle
+      const displayBody = state.mode === "spin" ? ((state.bodyAngle % 360 + 360) % 360) : state.bodyAngle;
+      const worldCamAngle = (state.bodyAngle + netCamAngle + oisSwayDeg) % 360;
+      const shiftMag = Math.hypot(oisShiftX, oisShiftY);
+      const eisCompDeg = state.eisEnabled ? Math.abs(targetCamLocalAngle - netCamAngle) : 0;
+
+      teleBodyAngle.textContent = `${displayBody.toFixed(1)}°`;
+      teleCamAngle.textContent = `${worldCamAngle.toFixed(1)}°`;
+      teleOis.textContent = state.oisEnabled ? `${shiftMag.toFixed(1)}px / ${oisSwayDeg.toFixed(1)}°` : "Kapalı";
+      teleEis.textContent = state.eisEnabled ? `${eisCompDeg.toFixed(1)}°` : "Kapalı";
+
+      requestAnimationFrame(tick);
+    }
+
+    buildPhoneVisual();
+    updateUIButtons();
+    drawCheckerboard();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
